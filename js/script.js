@@ -66,7 +66,7 @@ if (contactForm) {
 
         // Send email via EmailJS
         emailjs.send("YOUR_SERVICE_ID_HERE", "YOUR_TEMPLATE_ID_HERE", {
-            to_email: "vibefrancais@gmail.com",
+            to_email: "vibefrancais1@gmail.com",
             from_email: data.email,
             from_name: data.name,
             phone: data.phone,
