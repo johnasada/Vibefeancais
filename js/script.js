@@ -25,18 +25,26 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Form Submission Handler with Formspree
-const contactForm = document.getElementById('contactForm');
+// Initialize EmailJS
+// emailjs.init("YOUR_PUBLIC_KEY_HERE"); // Replace with your EmailJS public key
+
+// Form Submission Handler
+const contactForm = document.querySelector('.contact-form');
 
 if (contactForm) {
     contactForm.addEventListener('submit', function(e) {
-        // Get the submit button
+        // Let the form submit naturally to Formspree
+        // Just show feedback while submitting
         const submitBtn = this.querySelector('.submit-btn');
         const originalText = submitBtn.textContent;
-        
-        // Show loading state
         submitBtn.textContent = 'Sending...';
         submitBtn.disabled = true;
+
+        // Re-enable after a moment
+        setTimeout(() => {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }, 2000);
     });
 }
 
