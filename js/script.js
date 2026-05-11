@@ -25,6 +25,9 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// Initialize EmailJS
+emailjs.init("YOUR_PUBLIC_KEY_HERE"); // Replace with your EmailJS public key
+
 // Form Submission Handler
 const contactForm = document.getElementById('contactForm');
 
@@ -55,14 +58,42 @@ if (contactForm) {
             return;
         }
 
-        // Show success message
-        alert(`Thank you for your inquiry, ${data.name}! We'll get back to you soon at ${data.email}.`);
-        
-        // Reset form
-        this.reset();
-        
-        // In a real application, you would send this data to a server
-        console.log('Form Data:', data);
+        // Disable submit button during sending
+        const submitBtn = this.querySelector('.submit-btn');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Sending...';
+        submitBtn.disabled = true;
+
+        // Send email via EmailJS
+        emailjs.send("YOUR_SERVICE_ID_HERE", "YOUR_TEMPLATE_ID_HERE", {
+            to_email: "vibefrancais@gmail.com",
+            from_email: data.email,
+            from_name: data.name,
+            phone: data.phone,
+            program: data.program,
+            message: data.message
+        }).then(function(response) {
+            // Success message
+            alert(`Thank you for your inquiry, ${data.name}! We'll get back to you soon at ${data.email}.`);
+            
+            // Reset form
+            contactForm.reset();
+            
+            // Restore button
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+            
+            console.log('Email sent successfully:', response);
+        }).catch(function(error) {
+            // Error message
+            alert('There was an error sending your inquiry. Please try again or contact us directly.');
+            
+            // Restore button
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+            
+            console.error('Email sending failed:', error);
+        });
     });
 }
 
