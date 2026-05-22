@@ -33,18 +33,55 @@ const contactForm = document.querySelector('.contact-form');
 
 if (contactForm) {
     contactForm.addEventListener('submit', function(e) {
-        // Let the form submit naturally to Formspree
-        // Just show feedback while submitting
+        e.preventDefault(); // Prevent default form submission
+        
         const submitBtn = this.querySelector('.submit-btn');
         const originalText = submitBtn.textContent;
         submitBtn.textContent = 'Sending...';
         submitBtn.disabled = true;
 
-        // Re-enable after a moment
-        setTimeout(() => {
-            submitBtn.textContent = originalText;
-            submitBtn.disabled = false;
-        }, 2000);
+        // Collect form data
+        const formData = new FormData(this);
+
+        // Submit to Formspree via fetch
+        fetch(this.action, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                // Show success message
+                submitBtn.textContent = '✓ Message Sent!';
+                submitBtn.style.backgroundColor = '#28a745';
+                
+                // Reset form
+                contactForm.reset();
+                
+                // Restore button after 3 seconds
+                setTimeout(() => {
+                    submitBtn.textContent = originalText;
+                    submitBtn.style.backgroundColor = '';
+                    submitBtn.disabled = false;
+                }, 3000);
+            } else {
+                throw new Error('Form submission failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            submitBtn.textContent = '✗ Error - Try Again';
+            submitBtn.style.backgroundColor = '#dc3545';
+            
+            // Restore button after 3 seconds
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.style.backgroundColor = '';
+                submitBtn.disabled = false;
+            }, 3000);
+        });
     });
 }
 
